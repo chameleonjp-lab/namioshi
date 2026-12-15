@@ -122,3 +122,26 @@ test('painting produces transparent highlights without changing height buffers',
   assert.ok(pixels.some((value,index)=>index%4===3&&value>0));
   assert.deepEqual([...surface.current],current);
 });
+
+test('resizing the visual grid cannot replay current-round wave impulses',()=>{
+  const surface=new RippleSurface();
+  const world={
+    mode:'official',layoutId:'fixed',roundSequence:1,w:360,h:640,taps:2,
+    waves:[{id:1,rootTapId:'tap-1',reflectionDepth:0,originX:100,originY:200}],
+    reflectionEffects:[{id:17,x:120,y:220,age:.15,life:.42}],
+    reflectionTapAwards:new Map([['tap-1',{rootTapId:'tap-1',x:145,y:240}]])
+  };
+  surface.resize(world.w,world.h,'MID');
+  surface.syncWorld(world);
+  assert.equal(surface.seenImpulses.size,3);
+  assert.equal(surface.resize(world.w,world.h,'LOW'),true);
+  surface.syncWorld(world);
+  assert.ok(surface.current.every(value=>value===0));
+  const fresh={...world,reflectionEffects:[...world.reflectionEffects,{id:18,x:175,y:260,age:.16,life:.42}]};
+  surface.syncWorld(fresh);
+  assert.ok(surface.current.some(value=>value>0));
+  assert.equal(surface.seenImpulses.size,4);
+  surface.syncWorld({...world,roundSequence:2});
+  assert.ok(surface.current.some(value=>value>0));
+  assert.equal(surface.seenImpulses.size,3);
+});
