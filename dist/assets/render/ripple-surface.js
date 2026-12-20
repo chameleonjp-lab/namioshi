@@ -109,8 +109,7 @@ export class RippleSurface{
     this.pixels=new Uint8ClampedArray(this.w*this.h*4);
     this.accumulator=0;
     this.lastTimestamp=null;
-    this.seenImpulses.clear();
-    this.lastTapCount=-1;
+    // A quality resize resets the field, not the current round's consumed events.
     return true;
   }
 
